@@ -1,0 +1,43 @@
+{
+  "name": "watch-video",
+  "version": "1.0.0",
+  "description": "追剧播放器 - 自定义网络视频源播放器",
+  "main": "main.js",
+  "author": "watchVideo",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . watch-video --platform=win32 --arch=x64 --out=release --overwrite --asar --prune=true",
+    "build:portable": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "hls.js": "^1.5.17"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "electron-packager": "^17.1.2"
+  },
+  "build": {
+    "appId": "com.local.watchvideo",
+    "productName": "追剧播放器",
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "portable": {
+      "artifactName": "追剧播放器.exe"
+    },
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "style.css"
+    ]
+  }
+}

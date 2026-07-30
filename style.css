@@ -1,0 +1,571 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+:root {
+  --bg: #0a0b0f;
+  --panel: rgba(24, 26, 36, 0.85);
+  --accent: #7c5cff;
+  --accent2: #22d3c9;
+  --text: #f1f2f6;
+  --text-dim: #8b8fa3;
+  --border: rgba(255, 255, 255, 0.08);
+  --danger: #ef4444;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ---------- 标题栏 ---------- */
+.titlebar {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 14px;
+  background: rgba(14, 15, 20, 0.95);
+  -webkit-app-region: drag;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 100;
+}
+
+.titlebar .logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--text-dim);
+}
+
+.titlebar .logo .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 0 8px rgba(124, 92, 255, 0.7);
+}
+
+.win-controls {
+  -webkit-app-region: no-drag;
+  display: flex;
+  gap: 2px;
+}
+
+.win-controls button {
+  width: 44px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 13px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.win-controls button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.win-controls .close-btn:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ---------- 主体：video 在上，控制栏在下，侧栏在右 ---------- */
+.main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.player-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #000;
+  position: relative;
+}
+
+.video-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  background: radial-gradient(ellipse at center, #131521 0%, #000 100%);
+  position: relative;
+}
+
+.video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.video-wrap > .placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.placeholder {
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.8;
+  pointer-events: none;
+}
+
+.placeholder .ph-icon {
+  font-size: 40px;
+  color: var(--accent);
+  margin-bottom: 8px;
+  opacity: 0.85;
+}
+
+.placeholder p {
+  font-size: 14px;
+}
+
+.placeholder .ph-sub {
+  font-size: 12px;
+  color: rgba(139, 143, 163, 0.7);
+}
+
+.toggle-sidebar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  background: rgba(20, 22, 30, 0.55);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.toggle-sidebar:hover {
+  background: rgba(124, 92, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+/* ---------- 控制栏（视频下方） ---------- */
+.controls {
+  flex-shrink: 0;
+  background: rgba(16, 17, 24, 0.96);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 10px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+  transition: height 0.12s;
+}
+
+.progress-bar:hover {
+  height: 6px;
+}
+
+.progress-bar .progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  width: 0%;
+}
+
+.progress-bar .progress-thumb {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  left: 0%;
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.buttons-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.buttons-left,
+.buttons-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background 0.15s, transform 0.1s, border-color 0.15s;
+}
+
+.ctrl-btn:hover {
+  background: rgba(124, 92, 255, 0.25);
+  border-color: rgba(124, 92, 255, 0.5);
+}
+
+.ctrl-btn:active {
+  transform: scale(0.92);
+}
+
+.ctrl-btn.play-btn {
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(135deg, var(--accent), #9b7bff);
+  border: none;
+  font-size: 17px;
+  box-shadow: 0 4px 16px rgba(124, 92, 255, 0.4);
+}
+
+.ctrl-btn.play-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.volume-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+}
+
+.volume-wrap input[type="range"] {
+  width: 84px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.title-current {
+  font-size: 13px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 40%;
+  text-align: center;
+}
+
+.speed-select {
+  height: 38px;
+  min-width: 74px;
+  padding: 0 9px;
+  color: var(--text);
+  background: #20222c;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.speed-select:hover,
+.speed-select:focus {
+  border-color: var(--accent);
+}
+
+.speed-select option {
+  color: #111;
+  background: #fff;
+}
+
+.speed-toast {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  z-index: 8;
+  padding: 9px 15px;
+  color: #fff;
+  background: rgba(16, 17, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -8px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.speed-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- 侧边栏（剧集列表，右侧） ---------- */
+.sidebar {
+  width: 280px;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width 0.2s ease, opacity 0.2s ease, padding 0.2s ease;
+}
+
+.sidebar.collapsed {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  border-left: none;
+}
+
+.sidebar-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-header h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text);
+  letter-spacing: 0.3px;
+}
+
+.add-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-form input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  color: var(--text);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.add-form input:focus {
+  border-color: var(--accent);
+}
+
+.add-form button {
+  background: linear-gradient(135deg, var(--accent), #9b7bff);
+  border: none;
+  border-radius: 8px;
+  padding: 9px 10px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.add-form button:hover {
+  filter: brightness(1.08);
+}
+
+.add-form button:active {
+  transform: scale(0.98);
+}
+
+.add-form button:disabled {
+  opacity: 0.58;
+  cursor: wait;
+}
+
+.import-status {
+  min-height: 14px;
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.import-status.loading { color: var(--accent2); }
+.import-status.success { color: #68d391; }
+.import-status.error { color: #ff7b8a; }
+
+.episode-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.episode-list::-webkit-scrollbar {
+  width: 6px;
+}
+.episode-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+.series-group + .series-group {
+  margin-top: 10px;
+}
+
+.series-title {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.series-title:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.series-title strong {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.series-title small {
+  flex-shrink: 0;
+  color: var(--text-dim);
+  font-size: 10px;
+}
+
+.series-arrow {
+  color: var(--text-dim);
+  transform: rotate(0deg);
+  transition: transform 0.16s ease;
+}
+
+.series-group.collapsed .series-arrow {
+  transform: rotate(-90deg);
+}
+
+.series-group.collapsed .series-episodes {
+  display: none;
+}
+
+.series-episodes {
+  display: grid;
+  gap: 7px;
+  padding-top: 3px;
+}
+
+.episode-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 9px;
+  border-radius: 9px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.episode-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.episode-item.active {
+  background: rgba(124, 92, 255, 0.18);
+  border-color: var(--accent);
+}
+
+.episode-item.active .ep-name {
+  color: var(--accent2);
+  font-weight: 600;
+}
+
+.episode-item .ep-name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.episode-item .ep-del {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.episode-item .ep-del:hover {
+  background: var(--danger);
+  color: #fff;
+}

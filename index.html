@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>追剧播放器</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="titlebar">
+      <div class="logo">
+        <span class="dot"></span>
+        <span>追剧播放器</span>
+      </div>
+      <div class="win-controls">
+        <button id="minBtn" title="最小化">&#8211;</button>
+        <button id="maxBtn" title="最大化">&#9633;</button>
+        <button id="closeBtn" class="close-btn" title="关闭">&#10005;</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="player-area">
+        <div class="video-wrap" id="videoWrap">
+          <video id="video" preload="metadata" playsinline></video>
+          <div class="speed-toast" id="speedToast">2倍速播放中</div>
+          <div class="placeholder" id="placeholder">
+            <div class="ph-icon">▶</div>
+            <p id="placeholderTitle">还没有选择剧集</p>
+            <p class="ph-sub" id="placeholderDetail">请从右侧列表选择一集，或在“我的剧集”中添加视频直链</p>
+          </div>
+          <button class="toggle-sidebar" id="toggleSidebar" title="剧集列表">&#9776;</button>
+        </div>
+
+        <div class="controls">
+          <div class="progress-row">
+            <span id="currentTime" class="time">00:00</span>
+            <div class="progress-bar" id="progressBar">
+              <div class="progress-fill" id="progressFill"></div>
+              <div class="progress-thumb" id="progressThumb"></div>
+            </div>
+            <span id="durationTime" class="time">00:00</span>
+          </div>
+
+          <div class="buttons-row">
+            <div class="buttons-left">
+              <button class="ctrl-btn" id="prevBtn" title="上一集">&#9198;</button>
+              <button class="ctrl-btn play-btn" id="playBtn" title="播放/暂停">&#9654;</button>
+              <button class="ctrl-btn" id="nextBtn" title="下一集">&#9197;</button>
+              <div class="volume-wrap">
+                <button class="ctrl-btn" id="muteBtn" title="静音">&#128266;</button>
+                <input id="volumeSlider" type="range" min="0" max="100" value="80" />
+              </div>
+            </div>
+
+            <div class="title-current" id="titleCurrent">未播放</div>
+
+            <div class="buttons-right">
+              <select id="speedSelect" class="speed-select" title="倍速">
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+              </select>
+              <button class="ctrl-btn" id="fullscreenBtn" title="全屏">&#9974;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <h2>我的剧集</h2>
+          <div class="add-form" id="addFormWrap">
+            <form id="addForm">
+              <input id="nameInput" type="text" placeholder="电视剧名（可选，自动识别）" />
+              <input id="urlInput" type="url" placeholder="粘贴电视剧网页或视频直链" required />
+              <button id="addBtn" type="submit">识别并添加</button>
+              <p class="import-status" id="importStatus"></p>
+            </form>
+          </div>
+        </div>
+        <div class="episode-list" id="episodeList"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="node_modules/hls.js/dist/hls.min.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
