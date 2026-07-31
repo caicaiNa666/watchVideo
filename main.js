@@ -22,7 +22,7 @@ function createWindow() {
   });
 
   Menu.setApplicationMenu(null);
-  mainWindow.loadFile('index.html');
+  mainWindow.loadFile(path.join(__dirname, 'index.html'));
 
   // mainWindow.webContents.openDevTools({ mode: 'detach' });
 }

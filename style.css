@@ -63,6 +63,31 @@ html, body {
   box-shadow: 0 0 8px rgba(124, 92, 255, 0.7);
 }
 
+.title-actions {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.debug-toggle {
+  height: 28px;
+  padding: 0 11px;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.debug-toggle:hover,
+.debug-toggle.active {
+  color: var(--accent2);
+  border-color: rgba(34, 211, 201, 0.5);
+  background: rgba(34, 211, 201, 0.1);
+}
+
 .win-controls {
   -webkit-app-region: no-drag;
   display: flex;
@@ -247,7 +272,7 @@ html, body {
 
 .debug-line {
   display: grid;
-  grid-template-columns: 70px minmax(150px, auto) 1fr;
+  grid-template-columns: 70px minmax(0, 150px) minmax(0, 1fr);
   gap: 8px;
   align-items: baseline;
   padding: 3px 4px;
@@ -334,10 +359,17 @@ html, body {
 }
 
 .buttons-row {
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.buttons-left,
+.buttons-right {
+  min-width: 0;
+  flex-shrink: 0;
 }
 
 .buttons-left,
@@ -554,6 +586,13 @@ html, body {
 .episode-list::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 3px;
+}
+
+.list-empty {
+  padding: 28px 14px;
+  color: var(--text-dim);
+  text-align: center;
+  font-size: 12px;
 }
 
 .series-group + .series-group {

@@ -4,6 +4,7 @@ let playlist = [];
 let currentIndex = -1;
 let isDraggingProgress = false;
 let hls = null;
+let hlsErrorShown = false;
 let selectedSpeed = 1;
 let holdTimer = null;
 let holdSpeedActive = false;
@@ -54,7 +55,10 @@ function loadPlaylist() {
     const raw = localStorage.getItem(STORAGE_KEY);
     const saved = raw ? JSON.parse(raw) : [];
     const normalized = Array.isArray(saved)
-      ? saved.map((ep) => ({ ...ep, series: ep.series || "未分类" })).filter((ep) => ep.name && ep.url)
+      ? saved
+        .filter((ep) => ep && typeof ep === "object")
+        .map((ep) => ({ ...ep, series: ep.series || "未分类" }))
+        .filter((ep) => typeof ep.name === "string" && typeof ep.url === "string" && ep.name.trim() && ep.url.trim())
       : [];
     const seenUrls = new Set();
     const seenEpisodes = new Set();
@@ -240,6 +244,7 @@ addForm.addEventListener("submit", async (e) => {
   } catch (error) {
     importStatus.className = "import-status error";
     importStatus.textContent = error.message || "网页识别失败";
+    writeDebug(error.message || "网页识别失败", "error");
   } finally {
     addBtn.disabled = false;
     addBtn.textContent = "识别并添加";
@@ -291,7 +296,7 @@ function startPlayback() {
 }
 
 function getMediaUrl(input) {
-  const value = input.trim();
+  const value = String(input || "").trim();
   try {
     const parsed = new URL(value);
     const nestedUrl = parsed.searchParams.get("url");
@@ -325,6 +330,7 @@ function playIndex(idx) {
         : status === 403
           ? "服务器返回 403，该地址需要鉴权或存在防盗链限制"
           : `HLS 加载失败${status ? `（HTTP ${status}）` : ""}，请确认地址仍然有效`;
+      hlsErrorShown = true;
       showPlaceholder("视频加载失败", detail);
       hls.destroy();
       hls = null;
@@ -351,8 +357,8 @@ video.addEventListener("ended", () => {
   }
 });
 
-video.addEventListener("error", () => {
-  if (hls || currentIndex < 0) return;
+  video.addEventListener("error", () => {
+  if (hls || currentIndex < 0 || hlsErrorShown) return;
   const messages = {
     1: "视频加载被中止",
     2: "网络错误或地址已失效",
@@ -366,8 +372,12 @@ video.addEventListener("error", () => {
 playBtn.addEventListener("click", togglePlay);
 video.addEventListener("click", togglePlay);
 
+function hasLoadedMedia() {
+  return currentIndex >= 0 && (Boolean(video.src) || Boolean(hls) || video.readyState > 0);
+}
+
 function togglePlay() {
-  if (!video.src) return;
+  if (!hasLoadedMedia()) return;
   if (video.paused) {
     video.play();
   } else {
@@ -522,8 +532,7 @@ debugToggleBtn.addEventListener("click", () => {
 });
 
 debugClearBtn.addEventListener("click", () => {
-  debugConsoleOutput.innerHTML = "";
-  writeDebug("Console 已清空", "muted");
+  debugConsoleOutput.innerHTML = '<div class="debug-line muted"><span class="debug-time">--:--:--</span><span class="debug-message">Console 已清空</span></div>';
 });
 
 // ---------- 窗口控制 ----------
