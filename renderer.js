@@ -39,6 +39,10 @@ const progressThumb = $("#progressThumb");
 const currentTimeEl = $("#currentTime");
 const durationEl = $("#durationTime");
 const titleCurrent = $("#titleCurrent");
+const debugConsole = $("#debugConsole");
+const debugConsoleOutput = $("#debugConsoleOutput");
+const debugToggleBtn = $("#debugToggleBtn");
+const debugClearBtn = $("#debugClearBtn");
 
 const minBtn = $("#minBtn");
 const maxBtn = $("#maxBtn");
@@ -85,6 +89,34 @@ function getUrlIdentity(input) {
     value = parsed.href;
   } catch (_) {}
   return value;
+}
+
+function writeDebug(message, type = "info", url = "") {
+  const line = document.createElement("div");
+  line.className = `debug-line ${type}`;
+  const now = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+  const time = document.createElement("span");
+  time.className = "debug-time";
+  time.textContent = now;
+  const content = document.createElement("span");
+  content.className = "debug-message";
+  content.textContent = message;
+  line.append(time, content);
+  if (url) {
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = url;
+    link.title = url;
+    line.appendChild(link);
+  }
+  debugConsoleOutput.appendChild(line);
+  debugConsoleOutput.scrollTop = debugConsoleOutput.scrollHeight;
+  console.log(`[链接分析] ${message}`, url || "");
+}
+
+function showDebugConsole() {
+  debugConsole.classList.add("show");
+  debugToggleBtn.classList.add("active");
 }
 
 // ---------- 渲染剧集列表 ----------
@@ -169,6 +201,10 @@ addForm.addEventListener("submit", async (e) => {
       ? { title: requestedName || "未分类", episodes: [{ name: `第${playlist.filter((ep) => ep.series === (requestedName || "未分类")).length + 1}集`, url }] }
       : await window.seriesApi.scrape(url);
     const series = requestedName || result.title || "未分类";
+    writeDebug(`识别到《${series}》，共分析出 ${result.episodes?.length || 0} 条链接`, "success");
+    (result.episodes || []).forEach((ep, index) => {
+      writeDebug(`[${index + 1}] ${ep.name || "未命名剧集"}`, "link", getMediaUrl(ep.url || ""));
+    });
     const existingUrls = new Set(playlist.map((ep) => getUrlIdentity(ep.url)));
     const existingEpisodes = new Set(
       playlist
@@ -197,6 +233,7 @@ addForm.addEventListener("submit", async (e) => {
     renderList();
     importStatus.className = "import-status success";
     importStatus.textContent = `已添加《${series}》共 ${added.length} 集`;
+    writeDebug(`去重后成功添加 ${added.length} 集`, "success");
     nameInput.value = "";
     urlInput.value = "";
     if (currentIndex === -1) playIndex(firstIndex);
@@ -478,14 +515,30 @@ toggleSidebarBtn.addEventListener("click", () => {
   sidebar.classList.toggle("collapsed");
 });
 
+// ---------- 调试控制台 ----------
+debugToggleBtn.addEventListener("click", () => {
+  const visible = debugConsole.classList.toggle("show");
+  debugToggleBtn.classList.toggle("active", visible);
+});
+
+debugClearBtn.addEventListener("click", () => {
+  debugConsoleOutput.innerHTML = "";
+  writeDebug("Console 已清空", "muted");
+});
+
 // ---------- 窗口控制 ----------
 minBtn.addEventListener("click", () => window.winctl?.minimize());
 maxBtn.addEventListener("click", () => window.winctl?.maximize());
 closeBtn.addEventListener("click", () => window.winctl?.close());
 
 // ---------- 键盘快捷键 ----------
+function isEditableTarget(target) {
+  return target instanceof HTMLElement
+    && (target.matches("input, textarea, select, button, a") || target.isContentEditable);
+}
+
 document.addEventListener("keydown", (e) => {
-  if (e.target.tagName === "INPUT") return;
+  if (isEditableTarget(e.target)) return;
   switch (e.code) {
     case "Space":
       e.preventDefault();

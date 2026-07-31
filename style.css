@@ -180,6 +180,101 @@ html, body {
   transform: translateY(-1px);
 }
 
+/* ---------- 链接分析调试控制台 ---------- */
+.debug-console {
+  display: none;
+  flex: 0 0 190px;
+  min-height: 120px;
+  overflow: hidden;
+  color: #cbd5e1;
+  background: #0b0d12;
+  border-top: 1px solid rgba(34, 211, 201, 0.28);
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.debug-console.show {
+  display: flex;
+  flex-direction: column;
+}
+
+.debug-console-header {
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #11141b;
+  border-bottom: 1px solid var(--border);
+}
+
+.debug-console-header > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+}
+
+.debug-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent2);
+  box-shadow: 0 0 7px rgba(34, 211, 201, 0.8);
+}
+
+.debug-console-header button {
+  padding: 4px 9px;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.debug-console-header button:hover {
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.debug-console-output {
+  flex: 1;
+  overflow: auto;
+  padding: 7px 10px 10px;
+  user-select: text;
+}
+
+.debug-line {
+  display: grid;
+  grid-template-columns: 70px minmax(150px, auto) 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 4px;
+  font: 11px/1.45 Consolas, "Courier New", monospace;
+}
+
+.debug-line:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.debug-line .debug-time,
+.debug-line.muted {
+  color: #64748b;
+}
+
+.debug-line.success .debug-message { color: #68d391; }
+.debug-line.error .debug-message { color: #fb7185; }
+.debug-line.info .debug-message { color: #93c5fd; }
+.debug-line.link .debug-message { color: #c4b5fd; }
+
+.debug-line a {
+  min-width: 0;
+  color: var(--accent2);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 /* ---------- 控制栏（视频下方） ---------- */
 .controls {
   flex-shrink: 0;

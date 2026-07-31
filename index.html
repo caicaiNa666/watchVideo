@@ -13,7 +13,9 @@
         <span class="dot"></span>
         <span>追剧播放器</span>
       </div>
-      <div class="win-controls">
+      <div class="title-actions">
+        <button id="debugToggleBtn" class="debug-toggle" type="button" title="显示或隐藏调试控制台">调试工具</button>
+        <div class="win-controls">
         <button id="minBtn" title="最小化">&#8211;</button>
         <button id="maxBtn" title="最大化">&#9633;</button>
         <button id="closeBtn" class="close-btn" title="关闭">&#10005;</button>
@@ -32,6 +34,16 @@
           </div>
           <button class="toggle-sidebar" id="toggleSidebar" title="剧集列表">&#9776;</button>
         </div>
+
+        <section class="debug-console" id="debugConsole" aria-label="链接分析调试控制台">
+          <header class="debug-console-header">
+            <div><span class="debug-status-dot"></span><strong>链接分析 Console</strong></div>
+            <button id="debugClearBtn" type="button">清空</button>
+          </header>
+          <div class="debug-console-output" id="debugConsoleOutput" role="log" aria-live="polite">
+            <div class="debug-line muted"><span class="debug-time">--:--:--</span><span>等待识别电视剧链接…</span></div>
+          </div>
+        </section>
 
         <div class="controls">
           <div class="progress-row">
